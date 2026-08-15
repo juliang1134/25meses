@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Parisienne&display=swap');
 
 /* ==================================================
    DONDE FLORECE TU NOMBRE
@@ -423,7 +422,8 @@ button {
     pointer-events: none;
     z-index: 2;
     user-select: none;
-    will-change: transform, left, top;
+    will-change: transform;
+    backface-visibility: hidden;
     filter: drop-shadow(0 4px 8px rgba(0,0,0,.18));
 }
 
@@ -2222,4 +2222,122 @@ select,
 textarea,
 [role="button"] {
     cursor: none !important;
+}
+
+/* ==================================================
+   RENDIMIENTO — optimización para equipos modestos
+   ================================================== */
+
+/* Evita trabajo de composición innecesario mientras el cursor no está encima. */
+@media (hover: hover) and (pointer: fine) and (min-width: 769px) {
+    .book {
+        contain: layout style;
+    }
+}
+
+/* En móviles los efectos de blur son mucho más costosos. */
+@media (max-width: 768px) {
+    body {
+        cursor: auto;
+    }
+
+    .background {
+        animation: none;
+        transform: scale(1.04);
+        filter: saturate(.82) contrast(1.02);
+    }
+
+    .overlay {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .vignette {
+        box-shadow: inset 0 0 90px rgba(0,0,0,.52);
+    }
+
+    .book-glow {
+        filter: blur(22px);
+        animation: none;
+        opacity: .75;
+    }
+
+    .book {
+        transform-style: flat;
+        will-change: auto;
+        box-shadow:
+            0 25px 55px rgba(0,0,0,.38),
+            inset 0 0 45px rgba(255,255,255,.28);
+    }
+
+    .fog {
+        height: 220px;
+        bottom: -110px;
+        filter: blur(24px);
+        animation-duration: 40s;
+    }
+
+    #reader {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(20, 15, 13, .96);
+        padding: 14px;
+    }
+
+    .page-shadow {
+        filter: blur(12px);
+        bottom: -16px;
+    }
+
+    .page {
+        box-shadow:
+            0 20px 45px rgba(0,0,0,.34),
+            inset 0 0 45px rgba(255,255,255,.28);
+    }
+
+    .memory-card:hover {
+        transform: none;
+    }
+
+    .sparkle {
+        box-shadow: 0 0 5px #fff;
+    }
+
+    .petal {
+        filter: none;
+    }
+}
+
+/* Usuarios que piden menos movimiento reciben una versión muy ligera. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .background,
+    .book-glow,
+    .fog {
+        animation: none !important;
+    }
+
+    .petal,
+    .sparkle {
+        display: none !important;
+    }
+}
+
+/* Evita que imágenes grandes bloqueen el render mientras llegan. */
+.memory-card img,
+.love-photo img {
+    content-visibility: auto;
+}
+
+/* El vídeo solo necesita composición cuando realmente se está viendo. */
+.memory-video video {
+    backface-visibility: hidden;
 }
