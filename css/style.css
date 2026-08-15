@@ -52,7 +52,7 @@ button {
     z-index: -5;
     background:
         linear-gradient(180deg, rgba(20, 15, 12, .35), rgba(12, 9, 8, .72)),
-        url("../img/background.jfif") center / cover no-repeat;
+        url("../img/background.webp") center / cover no-repeat;
     transform: scale(1.06);
     filter: saturate(.82) contrast(1.04);
     animation: backgroundZoom 22s ease-in-out infinite alternate;
@@ -2340,4 +2340,23 @@ textarea,
 /* El vídeo solo necesita composición cuando realmente se está viendo. */
 .memory-video video {
     backface-visibility: hidden;
+}
+
+
+/* ===== PERFORMANCE LAYER ===== */
+img, video { max-width: 100%; }
+video { contain: layout paint; }
+
+@media (max-width: 768px) {
+  .fog, .mist, .smoke, .ambient-fog { filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .particles, #particles, #particleContainer { opacity: .7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
 }

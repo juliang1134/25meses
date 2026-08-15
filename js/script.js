@@ -435,3 +435,62 @@ Espero que te guste. Te amo, mami ♡♤`;
 };
 
 document.addEventListener('DOMContentLoaded', () => App.init());
+
+
+/* ===== SMART VIDEO LOADING / PERFORMANCE ===== */
+(function () {
+  const videos = Array.from(document.querySelectorAll("video"));
+  if (!videos.length) return;
+
+  const mobile = matchMedia("(max-width: 768px)").matches;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rootMargin = mobile ? "120px 0px" : "300px 0px";
+
+  function prepare(video) {
+    if (video.dataset.prepared === "1") return;
+    // Keep poster/current visual state until the browser needs the media.
+    video.preload = "metadata";
+    video.dataset.prepared = "1";
+    Array.from(video.querySelectorAll("source")).forEach(s => {
+      if (s.dataset.src && !s.src) s.src = s.dataset.src;
+    });
+    if (video.dataset.src && !video.src) video.src = video.dataset.src;
+    try { video.load(); } catch (_) {}
+  }
+
+  function pauseOthers(active) {
+    videos.forEach(v => {
+      if (v !== active && !v.paused) {
+        try { v.pause(); } catch (_) {}
+      }
+    });
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const v = entry.target;
+      if (entry.isIntersecting) {
+        prepare(v);
+        if (!reduced) {
+          pauseOthers(v);
+          const p = v.play();
+          if (p && p.catch) p.catch(() => {});
+        }
+      } else {
+        try { v.pause(); } catch (_) {}
+      }
+    });
+  }, { rootMargin, threshold: 0.15 });
+
+  videos.forEach(v => {
+    v.muted = true;
+    v.playsInline = true;
+    v.loop = v.loop || true;
+    v.preload = "none";
+    observer.observe(v);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) videos.forEach(v => { try { v.pause(); } catch (_) {} });
+  }, { passive: true });
+})();
